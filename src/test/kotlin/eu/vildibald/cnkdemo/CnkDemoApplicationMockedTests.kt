@@ -2,6 +2,7 @@ package eu.vildibald.cnkdemo
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.Answers
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -46,15 +47,20 @@ class CnkDemoApplicationMockedTests {
 
     @Test
     fun returnsModelCounts() {
-        val mockedCounts = mapOf("Octavia" to 2, "A6" to 1)
-        `when`(carRepository.modelCounts()).thenReturn(mockedCounts)
+        val repositoryWithRealDefaultMethod = mock(CarRepository::class.java, Answers.CALLS_REAL_METHODS)
+        `when`(repositoryWithRealDefaultMethod.modelCountsRows()).thenReturn(
+            listOf(
+                arrayOf("Octavia", 2L),
+                arrayOf("A6", 1L),
+            ),
+        )
 
-        val counts = carRepository.modelCounts()
+        val counts = repositoryWithRealDefaultMethod.modelCounts()
 
         assertEquals(2, counts["Octavia"])
         assertEquals(1, counts["A6"])
         assertEquals(2, counts.size)
 
-        verify(carRepository).modelCounts()
+        verify(repositoryWithRealDefaultMethod).modelCountsRows()
     }
 }
